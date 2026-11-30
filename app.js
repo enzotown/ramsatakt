@@ -527,7 +527,7 @@ function drawIntro() {
 
 function drawSpel() {
   drawBg(false);
-  text('Ramsa i takt', W * 0.045, L.top, L.titleFs, COL.dim, 'left');
+  text('Ramsa i takt', Math.max(W * 0.045, 76), L.top, L.titleFs, COL.dim, 'left');
   drawMedaljer();
   drawKort();
 
