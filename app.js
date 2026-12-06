@@ -9,6 +9,9 @@
    Ingen text att läsa, ingen tidspress. Allt i canvas. */
 'use strict';
 
+// Skolappar's snippet (kotten.js from skolappar.org) counts rounds for class mode; nothing else is sent
+const report = (name, value) => window.skolappar?.event(name, value);
+
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 
@@ -57,7 +60,8 @@ const G = {
   screen: 'intro', wi: 0, phase: 'vila', omprov: 0,
   beats: [], fired: [], hits: [], hitA: [], klara: 0, klart: [],
   t0: 0, drum: 0, mallet: 0, bob: 0, pop: -9, doneAt: 0, until: 0,
-  conf: [], t: 0, hits_: [], free: -9, freeSnd: 0
+  conf: [], t: 0, hits_: [], free: -9, freeSnd: 0,
+  forsta: 0   // beats hit at the first try, in this round
 };
 window.__errs = [];
 
@@ -628,8 +632,10 @@ function avslutaOrd() {
   const o = ORD[G.wi];
   const n = o.stav.length;
   const antal = G.hits.filter(Boolean).length;
+  if (G.omprov < 1) G.forsta += antal;
   if (antal === 0 && G.omprov < 1) {
     G.omprov = 1;
+    report('hint');   // no beat hit: the word is clapped once more
     borjaKlappa();
     return;
   }
@@ -654,6 +660,8 @@ function nastaOrd() {
     G.screen = 'fest';
     G.phase = 'vila';
     G.free = -9;
+    const slag = ORD.reduce((n, o) => n + o.stav.length, 0);
+    report('round_done', Math.round(100 * G.forsta / slag));
     speak(ROST.fest);
     SND.win();
     for (let i = 0; i < 40; i++) setTimeout(() => konfetti(W * Math.random(), H * 0.2 + Math.random() * H * 0.3, 1), i * 60);
@@ -665,6 +673,8 @@ function nastaOrd() {
 function start() {
   G.screen = 'spel';
   G.wi = 0; G.klara = 0; G.klart = new Array(ORD.length).fill(false); G.conf = []; G.free = -9;
+  G.forsta = 0;
+  report('round_start');   // a round = the six words, up to the party
   borjaOrd(false);
 }
 
